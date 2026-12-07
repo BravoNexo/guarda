@@ -4473,3 +4473,52 @@ html { width: 100%; }
 .candidate-shell[data-operational-ui="true"] .operational-fleet-choice .operational-vehicle-category--administrativa {
   color: #6b21a8;
 }
+
+#late-books-panel { padding: 8px 12px; }
+#late-books-panel[hidden], #late-books-dialog [hidden] { display: none !important; }
+#late-books-dialog {
+  box-sizing: border-box;
+  width: min(520px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  padding: 16px;
+  border: 1px solid #c9d8e2;
+  border-radius: 12px;
+  background: #fff;
+  color: #142d42;
+}
+#late-books-dialog::backdrop { background: rgb(14 30 45 / .58); }
+#late-books-dialog .late-books-header, #late-books-dialog .late-books-actions { display: flex; align-items: center; gap: 8px; }
+#late-books-dialog .late-books-header { justify-content: space-between; margin-bottom: 12px; }
+#late-books-title { margin: 0; font-size: 1.15rem; }
+#late-books-target { margin: 0; font-size: 1rem; }
+#late-books-service-period { margin: 4px 0 12px; color: #4d687b; font-size: .86rem; }
+#late-books-dialog .late-books-actions { flex-wrap: wrap; justify-content: flex-end; margin-top: 12px; }
+#late-books-items { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
+#late-books-dialog button, #late-books-panel button {
+  padding: 7px 10px;
+  border: 1px solid #b4c7d6;
+  border-radius: 7px;
+  background: #fff;
+  color: #183b56;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#late-books-items button { display: block; width: 100%; text-align: left; }
+#late-books-dialog .late-books-primary { border-color: #1b604c; background: #1b604c; color: #fff; }
+#late-books-dialog button:disabled, #late-books-panel button:disabled { opacity: .54; cursor: default; }
+#late-books-label { display: block; font-size: .88rem; font-weight: 700; }
+#late-books-texto {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px;
+  border: 1px solid #b4c7d6;
+  border-radius: 7px;
+  color: #142d42;
+  font: inherit;
+  resize: vertical;
+}
+#late-books-status { margin: 12px 0 0; padding: 8px; border-radius: 7px; background: #eef4f8; font-size: .88rem; }
