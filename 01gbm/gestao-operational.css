@@ -4522,3 +4522,16 @@ html { width: 100%; }
   resize: vertical;
 }
 #late-books-status { margin: 12px 0 0; padding: 8px; border-radius: 7px; background: #eef4f8; font-size: .88rem; }
+
+#driver-correction-dialog { box-sizing: border-box; width: min(520px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 16px; border: 1px solid #b4c7d6; border-radius: 12px; background: #fff; color: #142d42; }
+#driver-correction-dialog::backdrop { background: rgb(14 30 45 / .58); }
+#driver-correction-dialog h2 { margin: 0 0 4px; font-size: 1.15rem; }
+#driver-correction-dialog label { display: block; margin: 10px 0 0; font-size: .9rem; font-weight: 700; }
+#driver-correction-dialog input, #driver-correction-dialog textarea { box-sizing: border-box; display: block; width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #b4c7d6; border-radius: 7px; font: inherit; color: inherit; }
+#driver-correction-dialog textarea { resize: vertical; }
+#driver-correction-dialog .driver-correction-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+#driver-correction-dialog [hidden] { display: none !important; }
+#driver-correction-save { background: #155e53; border-color: #155e53; color: #fff; }
+#driver-correction-feedback:empty, #driver-correction-message:empty { display: none; }
+#driver-correction-feedback { margin: 8px 0; color: #155e53; font-weight: 700; }
+#listaPainelMotoristas button[data-driver-book-correction] { margin: 6px 0 0; }

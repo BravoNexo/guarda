@@ -13,9 +13,9 @@
     
     
     
-  <link rel="stylesheet" href="./gestao-operational.css?v=91925688fb8f">
+  <link rel="stylesheet" href="./gestao-operational.css?v=048e72fbc730">
   
-  <meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" sizes="192x192" href="./icons/gestao-servico-192-v3.png"><script src="./gestao-operational.js?v=05b8f8fd8595" defer></script><link rel="manifest" href="./manifest.webmanifest"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://ciqctdckqmopdeoigzfz.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"></head>
+  <meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" sizes="192x192" href="./icons/gestao-servico-192-v3.png"><script src="./gestao-operational.js?v=22c2c8635976" defer></script><link rel="manifest" href="./manifest.webmanifest"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://ciqctdckqmopdeoigzfz.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"></head>
 
   <body data-operational-team-enabled="true" data-operational-ui="true" class="candidate-shell" >
     <div class="app"><p id="candidate-banner" class="candidate-banner">GESTÃO DE SERVIÇO · 1º GBM · SISTEMA OFICIAL</p>
@@ -27,7 +27,7 @@
           <div class="topo-textos">
             <h1>Gestão de Serviço - 1º GBM</h1>
             <p>Registro e acompanhamento do serviço diário</p>
-          <small id="operational-app-version" class="operational-app-version">v2.20.0</small></div>
+          <small id="operational-app-version" class="operational-app-version">v2.21.0</small></div>
         </div>
       </header>
 
@@ -888,6 +888,8 @@
             <button type="button" class="aba-motoristas ativa" role="tab" aria-selected="true"
               data-aba-motoristas="frota" disabled data-candidate-operation="true" aria-disabled="true">Frota</button>
             <button type="button" class="aba-motoristas" role="tab" aria-selected="false"
+              data-aba-motoristas="condicao" disabled data-candidate-operation="true" aria-disabled="true">Condições</button>
+            <button type="button" class="aba-motoristas" role="tab" aria-selected="false"
               data-aba-motoristas="abastecimento" disabled data-candidate-operation="true" aria-disabled="true">Abastecimentos</button>
             <button type="button" class="aba-motoristas" role="tab" aria-selected="false"
               data-aba-motoristas="alteracao" disabled data-candidate-operation="true" aria-disabled="true">Alterações</button>
@@ -911,6 +913,7 @@
             <button type="button" id="btnNovoEventoMotoristas" class="botao-novo-evento-motoristas oculto" disabled data-candidate-operation="true" aria-disabled="true">Novo lançamento</button>
           </div>
 
+          <p id="driver-correction-feedback" role="status" aria-live="polite" tabindex="-1"></p>
           <div id="listaPainelMotoristas" class="lista-painel lista-painel-motoristas" role="tabpanel">
             <div class="estado-vazio-painel">Sem consulta operacional neste candidato.</div>
           </div>
@@ -995,6 +998,23 @@
       </main>
     </div>
 
+
+    <dialog id="driver-correction-dialog" aria-labelledby="driver-correction-title" aria-describedby="driver-correction-summary">
+      <form id="driver-correction-form" method="dialog">
+        <h2 id="driver-correction-title">Editar lançamento</h2>
+        <p id="driver-correction-summary"></p>
+        <div id="driver-correction-fields"></div>
+        <label for="driver-correction-reason">Motivo da alteração (obrigatório)
+          <textarea id="driver-correction-reason" rows="3" maxlength="500" required disabled></textarea>
+        </label>
+        <p id="driver-correction-message" role="status" aria-live="polite"></p>
+        <div class="driver-correction-actions">
+          <button type="button" id="driver-correction-close" class="botao-secundario">Fechar</button>
+          <button type="button" id="driver-correction-reconcile" class="botao-secundario" hidden>Conferir resultado</button>
+          <button type="submit" id="driver-correction-save" class="botao-secundario" disabled>Salvar alteração</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="operational-guard-mode-dialog" class="operational-guard-mode-dialog" aria-labelledby="operational-guard-mode-title" aria-describedby="operational-guard-mode-description" hidden>
       <form id="operational-guard-mode-form">
         <h2 id="operational-guard-mode-title">Assumir Guarda</h2>
