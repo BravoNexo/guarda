@@ -4575,3 +4575,85 @@ html { width: 100%; }
   }
 }
 /* End compact people inside. */
+
+/* Fleet driver picker. */
+.candidate-shell .operational-fleet-crew-editor button.fleet-driver-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  box-sizing: border-box; width: 100%; min-height: 46px; margin: 0; padding: 10px 14px;
+  border: 1px solid #b9c8d9; border-radius: 9px; background: white; color: #162b42;
+  font-size: 15px; font-weight: 500; text-align: left; overflow-wrap: anywhere;
+}
+.candidate-shell .fleet-driver-trigger::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin: 0 2px 4px;
+  border: solid #475569; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.candidate-shell .fleet-driver-dialog:not([open]) { display: none; }
+.candidate-shell .fleet-driver-dialog[open] {
+  position: fixed; inset: 0; z-index: 100; margin: auto; padding: 0;
+  display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain;
+  box-sizing: border-box; width: min(454px, calc(100% - 24px)); max-width: none;
+  max-height: min(610px, calc(100vh - 36px));
+  max-height: min(610px, calc(var(--driver-viewport, 100dvh) - 36px));
+  border: 0; border-radius: 16px; background: #fff; color: #162b42;
+  box-shadow: 0 14px 44px rgb(15 23 42 / .24); text-align: left;
+}
+.candidate-shell .fleet-driver-dialog::backdrop { background: rgb(15 23 42 / .50); }
+.candidate-shell .fleet-driver-dialog .fleet-driver-head {
+  display: flex; align-items: center; justify-content: space-between; flex: none;
+  gap: 12px; padding: 12px 10px 12px 17px; color: white; background: #163652;
+}
+.candidate-shell .fleet-driver-head strong { color: inherit; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.candidate-shell .fleet-driver-head strong span { display: block; margin-top: 3px; font-weight: 500; font-size: 13px; color: #d1e6fa; }
+.candidate-shell .fleet-driver-dialog button {
+  display: flex; align-items: center; box-sizing: border-box; margin: 0;
+  flex: none; min-height: 44px; box-shadow: none; border: none; border-radius: 0;
+  padding: 0; background: white; color: #172e47; line-height: 1.35; cursor: pointer;
+}
+.candidate-shell .fleet-driver-dialog .fleet-driver-close {
+  justify-content: center; width: 44px; background: transparent; border-radius: 10px;
+  color: white; font-size: 28px; font-weight: 400; line-height: 1;
+}
+.candidate-shell .fleet-driver-dialog input.fleet-driver-search {
+  box-sizing: border-box; flex: none; margin: 14px 14px 0; padding: 10px 12px;
+  width: calc(100% - 28px); min-height: 46px; border: 1px solid #b9c8d9; border-radius: 9px;
+  background: #fff; color: #102a43; font-size: 16px; font-weight: 500; text-transform: none;
+}
+.candidate-shell .fleet-driver-dialog input.fleet-driver-search:focus {
+  outline: 2px solid #dbeafe; border-color: #2563eb;
+}
+.candidate-shell .fleet-driver-count {
+  flex: none; padding: 10px 17px; font-size: 13px; font-weight: 500; line-height: 1.35; color: #52647a;
+}
+.candidate-shell .fleet-driver-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.candidate-shell .fleet-driver-dialog .fleet-driver-option {
+  justify-content: space-between; gap: 10px; width: 100%; min-height: 49px;
+  border-top: 1px solid #e2e8f0; padding: 11px 16px; text-align: left;
+  font-size: 14px; font-weight: 650; overflow-wrap: anywhere;
+}
+.candidate-shell .fleet-driver-dialog .fleet-driver-rg {
+  flex: none; max-width: 40%; color: #4b6079; font-size: 13px; font-weight: 500;
+}
+.candidate-shell .fleet-driver-dialog .fleet-driver-option[aria-current] { background: #eef5ff; color: #14478f; }
+.candidate-shell .fleet-driver-current {
+  display: inline-block; border-radius: 5px; background: #d6e8ff; padding: 2px 6px; margin-left: 6px;
+  font-size: 11px; font-weight: 650; vertical-align: middle;
+}
+.candidate-shell .fleet-driver-dialog .fleet-driver-remove {
+  width: 100%; justify-content: center; border-top: 1px solid #dbe3ee;
+  min-height: 48px; font-size: 14px; font-weight: 600; color: #a12b27;
+}
+.candidate-shell .fleet-driver-dialog button:focus-visible { outline: 2px solid #3b82f6; outline-offset: -3px; }
+@media (hover: hover) {
+  .candidate-shell .fleet-driver-dialog .fleet-driver-option:hover { background: #f1f5f9; }
+  .candidate-shell .fleet-driver-dialog .fleet-driver-close:hover { background: #2f536f; }
+  .candidate-shell .fleet-driver-dialog .fleet-driver-remove:hover { background: #fff5f5; }
+}
+@media (max-width: 600px) {
+  .candidate-shell .fleet-driver-dialog[open] { margin-top: max(12px, env(safe-area-inset-top)); }
+}
+@media (max-height: 400px) {
+  .candidate-shell .fleet-driver-dialog .fleet-driver-head { padding-block: 5px; }
+  .candidate-shell .fleet-driver-dialog input.fleet-driver-search { margin-top: 8px; }
+  .candidate-shell .fleet-driver-count { padding-block: 5px; }
+}
+/* End fleet driver picker. */

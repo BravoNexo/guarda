@@ -325,20 +325,186 @@ Ser\xE1 registrada somente a sa\xEDda, identificada no hist\xF3rico como SA\xCDD
       }
       const candidates = [...M.values()].filter(person => person.tipo === 'militar' && person.ativo && person.situacao === 'conferida');
       const driver = h('select'); driver.id = 'operational-fleet-driver-' + id; driver.disabled = !b;
-      const administrative = vehicle.categoria === 'administrativa' || returning;
-      if (administrative) {
-        const searchLabel = h('label', 'Buscar condutor por nome ou RG'), search = h('input'), count = h('small');
-        search.type = 'search'; search.id = 'operational-fleet-driver-search-' + id; search.maxLength = 100; search.placeholder = 'Nome ou RG'; search.value = re.get(id) || ''; search.disabled = !b; search.autocomplete = 'off';
-        search.setAttribute('autocapitalize', 'characters'); searchLabel.setAttribute('for', search.id); search.setAttribute('aria-controls', driver.id); count.setAttribute('role', 'status');
-        const populate = () => { const result = Vr(candidates,M,selection.driver,search.value); driver.replaceChildren(); driver.appendChild(Object.assign(h('option', 'Selecione o condutor'), { value: '' })); for (const person of result.items) driver.appendChild(Object.assign(h('option', he(person.nome) + (person.documento ? ' · RG ' + person.documento : ' · RG não informado')), { value: person.id })); driver.value = selection.driver; count.textContent = result.count + (result.count === 1 ? ' militar encontrado.' : ' militares encontrados.') + (result.keptSelection ? ' Condutor atual preservado.' : ''); };
-        search.addEventListener('input', event => { if (ae || !y(a.getState().context?.fleet) || event.isComposing) return; const original = search.value, start = search.selectionStart, end = search.selectionEnd, selectionDirection = search.selectionDirection, upper = original.toLocaleUpperCase('pt-BR'); if (upper !== original) { search.value = upper; if (Number.isInteger(start) && Number.isInteger(end)) search.setSelectionRange?.(original.slice(0, start).toLocaleUpperCase('pt-BR').length, original.slice(0, end).toLocaleUpperCase('pt-BR').length, selectionDirection || 'none'); } re.set(id,search.value); populate(); });
-        editor.appendChild(searchLabel); editor.appendChild(search); populate();
-        const driverLabel = h('label', 'Condutor'); driverLabel.setAttribute('for', driver.id); editor.appendChild(driverLabel); editor.appendChild(driver); editor.appendChild(count);
-      } else {
-        driver.appendChild(Object.assign(h('option', 'Selecione o condutor'), { value: '' })); _a(candidates,M,[selection.driver]).forEach(person => driver.appendChild(Object.assign(h('option', he(person.nome)), { value: person.id })));
-        driver.value = selection.driver;
-        const driverLabel = h('label', 'Condutor'); driverLabel.setAttribute('for', driver.id); editor.appendChild(driverLabel); editor.appendChild(driver);
+      (function mountFleetDriverPicker({document, editor, driver, id, vehicleLabel, selectedId, choices, displayName, canEdit}) {
+  function make(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    if (tag === 'button') el.type = 'button';
+    return el;
+  }
+  const label = make('label', '', 'Condutor');
+  const trigger = make('button', 'fleet-driver-trigger');
+  trigger.id = 'operational-fleet-driver-trigger-' + id;
+  trigger.disabled = driver.disabled;
+  label.setAttribute('for', trigger.id);
+  const dialog = make('dialog', 'fleet-driver-dialog');
+  dialog.id = 'operational-fleet-driver-dialog-' + id;
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-controls', dialog.id);
+  trigger.setAttribute('aria-expanded', 'false');
+
+  // Keep the native control as the single source for the existing change
+  // handler. Filtering never changes its value or removes a selected option.
+  const all = choices('');
+  const rg = person => person.documento ? 'RG ' + person.documento : 'RG não informado';
+  driver.appendChild(Object.assign(make('option', '', 'Selecione o condutor'), {value: ''}));
+  for (const person of all.items) {
+    const text = displayName(person.nome) + ' · ' + rg(person);
+    driver.appendChild(Object.assign(make('option', '', text), {value: person.id}));
+    if (person.id === selectedId) trigger.textContent = text;
+  }
+  driver.value = selectedId;
+  driver.hidden = true;
+  if (!trigger.textContent) trigger.textContent = selectedId ? 'Confira o condutor' : 'Selecione o condutor';
+  editor.appendChild(label);
+  editor.appendChild(driver);
+  editor.appendChild(trigger);
+  if (driver.disabled) {
+    trigger.removeAttribute('aria-controls');
+    return;
+  }
+  editor.appendChild(dialog);
+
+  const head = make('div', 'fleet-driver-head');
+  const title = make('strong', '', 'Selecionar condutor');
+  title.id = dialog.id + '-title';
+  title.appendChild(make('span', '', vehicleLabel));
+  dialog.setAttribute('aria-labelledby', title.id);
+  const close = make('button', 'fleet-driver-close', '×');
+  close.setAttribute('aria-label', 'Fechar sem alterar o condutor');
+  head.appendChild(title);
+  head.appendChild(close);
+  dialog.appendChild(head);
+
+  const search = make('input', 'fleet-driver-search');
+  search.id = 'operational-fleet-driver-search-' + id;
+  search.type = 'search';
+  search.maxLength = 100;
+  search.placeholder = 'Buscar por nome ou RG';
+  search.autocomplete = 'off';
+  search.spellcheck = false;
+  search.autofocus = true;
+  search.setAttribute('aria-label', 'Buscar condutor por nome ou RG');
+  search.setAttribute('autocapitalize', 'characters');
+  const count = make('div', 'fleet-driver-count');
+  count.setAttribute('role', 'status');
+  const list = make('div', 'fleet-driver-results');
+  list.id = dialog.id + '-results';
+  search.setAttribute('aria-controls', list.id);
+  dialog.appendChild(search);
+  dialog.appendChild(count);
+  dialog.appendChild(list);
+  if (selectedId) {
+    const remove = make('button', 'fleet-driver-remove', 'Remover condutor');
+    remove.addEventListener('click', () => choose(''));
+    dialog.appendChild(remove);
+  }
+
+  // Mobile keyboards may shrink only the visual viewport, leaving dvh unchanged.
+  // A background refresh can remove the vehicle card without closing it first.
+  let stopSizing;
+  function fitViewport() {
+    const view = document.defaultView;
+    const viewport = view?.visualViewport;
+    const host = editor.closest?.('#configuracoesViaturasSOS');
+    if (!viewport || !view.MutationObserver || !host) return;
+    const resize = () => dialog.style.setProperty('--driver-viewport', Math.floor(viewport.height) + 'px');
+    const observer = new view.MutationObserver(() => { if (!dialog.isConnected) stopSizing?.(); });
+    stopSizing = () => {
+      observer.disconnect();
+      viewport.removeEventListener('resize', resize);
+      stopSizing = undefined;
+    };
+    observer.observe(host, {childList: true});
+    viewport.addEventListener('resize', resize);
+    resize();
+  }
+  function dismiss() {
+    stopSizing?.();
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+    search.value = '';
+    list.replaceChildren();
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus({preventScroll: true});
+  }
+  function choose(value) {
+    if (!dialog.hasAttribute('open') || !trigger.isConnected || !canEdit() || driver.disabled) return;
+    dismiss();
+    if (value === selectedId) return;
+    driver.value = value;
+    if (driver.value === value) driver.dispatchEvent(new document.defaultView.Event('change', {bubbles: true}));
+  }
+  function populate() {
+    const result = search.value ? choices(search.value) : all;
+    list.replaceChildren();
+    count.textContent = result.count ? result.count + (result.count === 1 ? ' militar encontrado' : ' militares encontrados') : 'Nenhum militar encontrado';
+    for (const person of result.items) {
+      // The shared query retains the current driver even outside the filter.
+      if (result.keptSelection && person.id === selectedId) continue;
+      const row = make('button', 'fleet-driver-option');
+      const name = make('span', '', displayName(person.nome));
+      if (person.id === selectedId) {
+        row.setAttribute('aria-current', 'true');
+        name.appendChild(make('span', 'fleet-driver-current', 'Atual'));
       }
+      row.appendChild(name);
+      row.appendChild(make('span', 'fleet-driver-rg', rg(person)));
+      row.addEventListener('click', () => choose(person.id));
+      list.appendChild(row);
+    }
+    list.scrollTop = 0;
+  }
+  trigger.addEventListener('click', () => {
+    if (trigger.disabled || !canEdit() || dialog.hasAttribute('open')) return;
+    search.value = '';
+    populate();
+    fitViewport();
+    trigger.setAttribute('aria-expanded', 'true');
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    search.focus({preventScroll: true});
+  });
+  close.addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismiss();
+  });
+  function filter(event) {
+    if (event.isComposing || !canEdit()) return;
+    const value = search.value, upper = value.toLocaleUpperCase('pt-BR');
+    if (value !== upper) {
+      const {selectionStart: start, selectionEnd: end, selectionDirection: direction} = search;
+      search.value = upper;
+      if (Number.isInteger(start) && Number.isInteger(end)) search.setSelectionRange?.(
+        value.slice(0, start).toLocaleUpperCase('pt-BR').length,
+        value.slice(0, end).toLocaleUpperCase('pt-BR').length, direction || 'none');
+    }
+    populate();
+  }
+  search.addEventListener('input', filter);
+  search.addEventListener('compositionend', filter);
+  dialog.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    const {key, target} = event;
+    if (key === 'Escape') { event.preventDefault(); dismiss(); return; }
+    if (target === search && key === 'Enter') { event.preventDefault(); return; }
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') return;
+    if (target !== search && target.parentElement !== list) return;
+    event.preventDefault();
+    if (target === search) (key === 'ArrowDown' ? list.firstElementChild : list.lastElementChild)?.focus();
+    else if (key === 'ArrowUp') (target.previousElementSibling || search).focus();
+    else target.nextElementSibling?.focus();
+  });
+})({
+        document: e, editor, driver, id, vehicleLabel: vehicle.prefixo, selectedId: selection.driver,
+        choices: term => Vr(candidates, M, selection.driver, term),
+        displayName: he,
+        canEdit: () => !ae && Y.get(id) === selection && y(a.getState().context?.fleet)
+      });
       driver.addEventListener('change', () => { if (ae || !y(a.getState().context?.fleet)) return; selection.driver = driver.value; const selected=M.get(driver.value),key=selected&&$o(selected,M); selection.crewIds = selection.crewIds.filter(memberId => memberId !== driver.value && (!key || !M.has(memberId) || $o(M.get(memberId),M)!==key)); Me('vehicle'); });
       const add = h('select'); add.id = 'operational-fleet-add-' + id; add.disabled = !b; add.appendChild(Object.assign(h('option', 'Adicionar integrante…'), { value: '' }));
       const represented=new Set([selection.driver,...selection.crewIds].map(personId=>M.get(personId)).filter(Boolean).map(person=>$o(person,M)));
