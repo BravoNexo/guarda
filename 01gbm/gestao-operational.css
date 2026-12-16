@@ -4535,3 +4535,43 @@ html { width: 100%; }
 #driver-correction-feedback:empty, #driver-correction-message:empty { display: none; }
 #driver-correction-feedback { margin: 8px 0; color: #155e53; font-weight: 700; }
 #listaPainelMotoristas button[data-driver-book-correction] { margin: 6px 0 0; }
+
+/* Compact people inside: only the guard's access list. */
+#listaPessoasDentroGuarda {
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#listaPessoasDentroGuarda > .item-painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 7px 9px;
+  overflow-wrap: anywhere;
+}
+#listaPessoasDentroGuarda > .item-painel > strong {
+  grid-column: 1;
+  font-size: 15px;
+  line-height: 1.2;
+  margin-bottom: 1px;
+}
+#listaPessoasDentroGuarda > .item-painel > .detalhes-item-painel {
+  grid-column: 1;
+  margin-top: 0;
+  line-height: 1.3;
+}
+#listaPessoasDentroGuarda > .item-painel > .botao-saida-rapida {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  margin-inline-start: 8px;
+  padding: 6px 9px;
+  min-height: 44px;
+  line-height: 1.25;
+}
+@media (max-width: 390px) {
+  #listaPessoasDentroGuarda > .item-painel > .botao-saida-rapida {
+    width: 76px;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+}
+/* End compact people inside. */
